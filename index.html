@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DropSpot helps neighbors share community-submitted water leak and service interruption reports."
+    />
+    <meta name="theme-color" content="#f6f8f6" />
+    <title>DropSpot — Water updates from your community</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="DropSpot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5C12.8 8.3 7 14.1 7 20a9 9 0 0 0 18 0c0-5.9-5.8-11.7-9-16.5Z" fill="currentColor" />
+            <path d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="white" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span>drop<span class="brand-strong">spot</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Main navigation">
+        <a class="nav-link nav-link-active" href="#reports">Community updates</a>
+        <a class="nav-link" href="#how-it-works">How it works</a>
+      </nav>
+
+      <button class="button button-primary header-report" type="button" data-open-report>
+        <span aria-hidden="true">+</span>
+        Report an issue
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> COMMUNITY WATER UPDATES</div>
+          <h1>Small reports.<br /><span>Stronger communities.</span></h1>
+          <p>
+            Spot a leak or an interruption? Share what’s happening nearby and help your
+            neighbors stay in the loop.
+          </p>
+          <button class="button button-primary hero-button" type="button" data-open-report>
+            <span aria-hidden="true">+</span>
+            Share a water issue
+          </button>
+          <p class="hero-note">
+            <span class="shield-icon" aria-hidden="true">i</span>
+            <span id="hero-mode-note">Prototype mode: reports are saved only in this browser.</span>
+          </p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+          <div class="visual-sun"></div>
+          <div class="visual-hill hill-back"></div>
+          <div class="visual-hill hill-front"></div>
+          <div class="visual-water">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="map-pin pin-one"><span></span></div>
+          <div class="map-pin pin-two"><span></span></div>
+          <div class="map-pin pin-three"><span></span></div>
+          <div class="visual-label label-one"><span class="label-dot dot-amber"></span>Leak reported</div>
+          <div class="visual-label label-two"><span class="label-dot dot-green"></span>Service restored</div>
+          <div class="visual-caption">YOUR NEIGHBORHOOD, CONNECTED</div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Community report summary">
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-2.7 4-6.5 7.5-6.5 11.6a6.5 6.5 0 0 0 13 0C18.5 11 14.7 7.5 12 3.5Z" stroke="currentColor" stroke-width="1.8" /><path d="M9 15.5a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </div>
+          <div><p class="stat-label">Open reports</p><p class="stat-value" id="open-count">—</p></div>
+          <span class="stat-foot">Needs attention</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </div>
+          <div><p class="stat-label">Marked resolved</p><p class="stat-value" id="resolved-count">—</p></div>
+          <span class="stat-foot">Community updates</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-lilac" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20v-1.5A3.5 3.5 0 0 1 7.5 15h2a3.5 3.5 0 0 1 3.5 3.5V20M8.5 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM15 4.7a3.5 3.5 0 0 1 0 6.8M16 15h.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </div>
+          <div><p class="stat-label">Neighborhoods</p><p class="stat-value" id="area-count">—</p></div>
+          <span class="stat-foot">Taking part</span>
+        </article>
+      </section>
+
+      <section class="dashboard" id="reports">
+        <div class="reports-column">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">THE COMMUNITY BOARD</div>
+              <h2>Recent water updates</h2>
+            </div>
+            <span class="demo-badge"><span></span><span id="board-mode">Local demo</span></span>
+          </div>
+
+          <div class="connection-banner" id="connection-banner" data-state="local" role="status" aria-live="polite">
+            Local preview — reports are saved only in this browser. Configure Supabase to share reports.
+          </div>
+
+          <div class="feed-controls">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" /><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              <span class="visually-hidden">Search reports</span>
+              <input id="search-input" type="search" placeholder="Search reports or areas" autocomplete="off" />
+            </label>
+            <label class="filter-select">
+              <span class="visually-hidden">Filter by issue type</span>
+              <select id="type-filter">
+                <option value="all">All issue types</option>
+                <option value="leak">Leaks</option>
+                <option value="interruption">Service interruptions</option>
+              </select>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </label>
+            <button class="refresh-button" id="refresh-button" type="button" aria-label="Refresh community reports">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.7 5.5L3.5 7M3.5 7V3.8M3.5 7h3.2M3.8 12A6.5 6.5 0 0 0 15.3 14.5l1.2-1.5m0 0v3.2m0-3.2h-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Refresh
+            </button>
+          </div>
+
+          <div class="status-tabs" role="group" aria-label="Filter reports by status">
+            <button class="status-tab active" type="button" data-status-filter="all" aria-pressed="true">All updates <span id="all-tab-count">0</span></button>
+            <button class="status-tab" type="button" data-status-filter="open" aria-pressed="false">Needs attention</button>
+            <button class="status-tab" type="button" data-status-filter="resolved" aria-pressed="false">Resolved</button>
+          </div>
+
+          <div class="report-list" id="report-list" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">⌕</div>
+            <h3>No matching updates</h3>
+            <p>Try a different search or filter, or share the first report for this area.</p>
+            <button class="text-button" type="button" data-open-report>Report an issue <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="feed-footnote">Reports are community-submitted and unverified. Demo samples are fictional; DropSpot is not an emergency service.</p>
+        </div>
+
+        <aside class="sidebar">
+          <section class="side-card neighborhood-card">
+            <div class="side-card-heading">
+              <div>
+                <div class="section-kicker">AT A GLANCE</div>
+                <h3>Areas nearby</h3>
+              </div>
+              <span class="mini-icon" aria-hidden="true">⌖</span>
+            </div>
+            <div class="area-list" id="area-list"></div>
+            <p class="small-note">Demo samples use fictional area names.</p>
+          </section>
+
+          <section class="sdg-card">
+            <div class="sdg-topline"><span class="sdg-number">6</span><span>UNITED NATIONS SDG</span></div>
+            <h3>Clean water.<br />Shared responsibility.</h3>
+            <p>DropSpot supports SDG 6 by making local water concerns easier to share and follow.</p>
+            <div class="sdg-watermark" aria-hidden="true">6</div>
+          </section>
+
+          <section class="how-card" id="how-it-works">
+            <div class="how-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-2.8 4-6.5 7.6-6.5 11.6a6.5 6.5 0 0 0 13 0C18.5 11.1 14.8 7.5 12 3.5Z" stroke="currentColor" stroke-width="1.7" /><path d="m9 15 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </div>
+            <h3>How DropSpot works</h3>
+            <ol>
+              <li><span>1</span> Share a leak or service interruption.</li>
+              <li><span>2</span> Your report appears on the community board.</li>
+              <li><span>3</span> Follow status updates as they’re shared.</li>
+            </ol>
+            <p class="how-disclaimer">Not an emergency service. Contact your local water provider for urgent issues.</p>
+          </section>
+        </aside>
+      </section>
+
+      <section class="closing-banner">
+        <div class="closing-drop" aria-hidden="true">
+          <svg viewBox="0 0 42 48" fill="none"><path d="M21 2C14.3 12 2.5 23.8 2.5 34A18.5 18.5 0 0 0 39.5 34C39.5 23.8 27.7 12 21 2Z" fill="currentColor" /><path d="M13 34a8 8 0 0 0 8 8" stroke="white" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </div>
+        <div><h2>Noticed something? Let your neighbors know.</h2><p>A small update can help your whole community stay informed.</p></div>
+        <button class="button button-light" type="button" data-open-report>Share an update <span aria-hidden="true">→</span></button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#" aria-label="DropSpot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5C12.8 8.3 7 14.1 7 20a9 9 0 0 0 18 0c0-5.9-5.8-11.7-9-16.5Z" fill="currentColor" /><path d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="white" stroke-width="2" stroke-linecap="round" /></svg>
+        </span>
+        <span>drop<span class="brand-strong">spot</span></span>
+      </a>
+      <p>Built for stronger, more informed communities. <span>•</span> A demo project supporting UN SDG 6.</p>
+      <span class="footer-note" id="footer-note">Browser-only prototype</span>
+    </footer>
+
+    <dialog class="report-dialog" id="report-dialog" aria-labelledby="dialog-title">
+      <form class="report-form" id="report-form">
+        <div class="dialog-heading">
+          <div>
+            <div class="section-kicker">COMMUNITY REPORT</div>
+            <h2 id="dialog-title">Share a water issue</h2>
+            <p>Help neighbors understand what’s happening nearby.</p>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close report form" data-close-report>×</button>
+        </div>
+
+        <label class="form-label" for="issue-type">What did you notice?</label>
+        <select id="issue-type" name="type" required>
+          <option value="leak">A leak or water main issue</option>
+          <option value="interruption">Water service interruption</option>
+        </select>
+
+        <label class="form-label" for="report-area">Neighborhood or area</label>
+        <input id="report-area" name="area" type="text" maxlength="60" placeholder="e.g. Cedar Park" required />
+
+        <label class="form-label" for="report-title">Short description</label>
+        <input id="report-title" name="title" type="text" maxlength="80" placeholder="e.g. Water pooling near the corner" required />
+
+        <label class="form-label" for="report-details">More details <span>(optional)</span></label>
+        <textarea id="report-details" name="details" maxlength="280" rows="3" placeholder="Share helpful context without including personal information."></textarea>
+
+        <div class="form-disclaimer">
+          <span aria-hidden="true">i</span>
+          <span id="report-privacy-note">This local preview saves reports only in this browser. Don’t include personal or precise location details.</span>
+        </div>
+        <div class="form-error" id="form-error" role="alert" hidden></div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" type="button" data-close-report>Cancel</button>
+          <button class="button button-primary" type="submit">Post report <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
