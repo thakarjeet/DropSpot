@@ -1,4 +1,6 @@
 const STORAGE_KEY = "dropspot-reports-v1";
+const SAVED_REPORTS_KEY = "dropspot-saved-reports-v1";
+const FOLLOWED_AREAS_KEY = "dropspot-followed-areas-v1";
 const REPORTS_PATH = "reports?select=id,type,status,area,title,details,created_at,is_demo&order=created_at.desc&limit=100";
 const demoReports = [
   {
@@ -74,6 +76,8 @@ const refreshButton = document.querySelector("#refresh-button");
 const submitButton = reportForm.querySelector('button[type="submit"]');
 let reports = [];
 let selectedStatus = "all";
+let savedReportIds = new Set();
+let followedAreas = new Set();
 let sourceMode = "local";
 let toastTimer;
 let refreshTimer;
@@ -172,6 +176,34 @@ function saveLocalReports() {
     return true;
   } catch (error) {
     console.error("Could not save DropSpot reports in browser storage.", error);
+    return false;
+  }
+}
+
+function loadBrowserSet(key) {
+  try {
+    const storedValue = localStorage.getItem(key);
+    if (storedValue === null) return new Set();
+
+    const values = JSON.parse(storedValue);
+    if (!Array.isArray(values) || values.some((value) => typeof value !== "string")) {
+      throw new TypeError("Saved preference data must be a list of strings.");
+    }
+    return new Set(values.filter((value) => value.length > 0));
+  } catch (error) {
+    console.error(`Could not load DropSpot browser preferences (${key}).`, error);
+    showToast("Saved reports or followed areas could not be loaded from this browser.");
+    return new Set();
+  }
+}
+
+function saveBrowserSet(key, values) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...values]));
+    return true;
+  } catch (error) {
+    console.error(`Could not save DropSpot browser preferences (${key}).`, error);
+    showToast("This browser could not save that preference.");
     return false;
   }
 }
@@ -309,7 +341,10 @@ function getVisibleReports() {
   return [...reports]
     .filter((report) => {
       const matchesStatus = selectedStatus === "all"
-        || (selectedStatus === "resolved" ? report.status === "resolved" : report.status !== "resolved");
+        || (selectedStatus === "resolved" && report.status === "resolved")
+        || (selectedStatus === "open" && report.status !== "resolved")
+        || (selectedStatus === "saved" && savedReportIds.has(report.id))
+        || (selectedStatus === "following" && followedAreas.has(report.area));
       const matchesType = selectedType === "all" || report.type === selectedType;
       const searchableText = `${report.title} ${report.area} ${report.details || ""}`.toLowerCase();
       return matchesStatus && matchesType && searchableText.includes(query);
@@ -322,8 +357,9 @@ function renderReport(report) {
     ? `<p class="report-details">${escapeHtml(report.details)}</p>`
     : "";
   const sourceLabel = report.isDemo ? "Demo sample" : "Community report";
+  const isSaved = savedReportIds.has(report.id);
   return `
-    <article class="report-card">
+    <article class="report-card" data-report-id="${escapeHtml(report.id)}">
       <div class="report-card-top">
         <span class="report-type">${reportIcon(report.type)}${getTypeLabel(report.type)}</span>
         <span class="report-status ${getStatusClass(report.status)}">${getStatusLabel(report.status)}</span>
@@ -340,6 +376,16 @@ function renderReport(report) {
           ${formatDate(report.createdAt)}
         </span>
         <span class="report-community">${sourceLabel}</span>
+      </div>
+      <div class="report-actions">
+        <button class="report-action ${isSaved ? "report-action-active" : ""}" type="button" data-save-report="${escapeHtml(report.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove saved report" : "Save report"}: ${escapeHtml(report.title)}">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.7-4 2.7v-11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" ${isSaved ? 'fill="currentColor"' : ""}/></svg>
+          ${isSaved ? "Saved" : "Save"}
+        </button>
+        <button class="report-action" type="button" data-share-report="${escapeHtml(report.id)}" aria-label="Share report: ${escapeHtml(report.title)}">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4.5 9.5 2 13 4.5M9.5 2v8.5a3 3 0 0 1-3 3H3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Share
+        </button>
       </div>
     </article>
   `;
@@ -360,13 +406,21 @@ function renderAreas() {
     return;
   }
 
-  areaList.innerHTML = areas.map(([area, count], index) => `
-    <button class="area-row" type="button" data-area-filter="${escapeHtml(area)}" aria-label="Show reports for ${escapeHtml(area)}">
-      <span class="area-marker ${areaColors[index % areaColors.length]}" aria-hidden="true"></span>
-      <span class="area-name">${escapeHtml(area)}</span>
-      <span class="area-count">${count} ${count === 1 ? "update" : "updates"}</span>
-    </button>
-  `).join("");
+  areaList.innerHTML = areas.map(([area, count], index) => {
+    const isFollowed = followedAreas.has(area);
+    return `
+      <div class="area-row-group">
+        <button class="area-row" type="button" data-area-filter="${escapeHtml(area)}" aria-label="Show reports for ${escapeHtml(area)}">
+          <span class="area-marker ${areaColors[index % areaColors.length]}" aria-hidden="true"></span>
+          <span class="area-name">${escapeHtml(area)}</span>
+          <span class="area-count">${count} ${count === 1 ? "update" : "updates"}</span>
+        </button>
+        <button class="area-follow ${isFollowed ? "area-follow-active" : ""}" type="button" data-follow-area="${escapeHtml(area)}" aria-pressed="${isFollowed}" aria-label="${isFollowed ? "Unfollow" : "Follow"} ${escapeHtml(area)}" title="${isFollowed ? "Unfollow" : "Follow"} ${escapeHtml(area)}">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 1.8 1.9 3.8 4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6L8 1.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" ${isFollowed ? 'fill="currentColor"' : ""}/></svg>
+        </button>
+      </div>
+    `;
+  }).join("");
 }
 
 function render() {
@@ -382,7 +436,88 @@ function render() {
   document.querySelector("#resolved-count").textContent = String(resolvedCount);
   document.querySelector("#area-count").textContent = String(neighborhoods.size);
   document.querySelector("#all-tab-count").textContent = String(reports.length);
+  const reportIds = new Set(reports.map((report) => report.id));
+  const savedCount = [...savedReportIds].filter((id) => reportIds.has(id)).length;
+  const followedReportCount = reports.filter((report) => followedAreas.has(report.area)).length;
+  document.querySelector("#saved-tab-count").textContent = String(savedCount);
+  document.querySelector("#following-tab-count").textContent = String(followedReportCount);
+  const emptyTitle = document.querySelector("#empty-state h3");
+  const emptyDescription = document.querySelector("#empty-state p");
+  if (selectedStatus === "saved") {
+    emptyTitle.textContent = savedCount === 0 ? "No saved reports yet" : "No saved reports match";
+    emptyDescription.textContent = savedCount === 0
+      ? "Save a report to keep it handy in this browser."
+      : "Try clearing the search or changing the issue type filter.";
+  } else if (selectedStatus === "following") {
+    emptyTitle.textContent = followedAreas.size === 0
+      ? "You’re not following an area yet"
+      : followedReportCount === 0
+        ? "No reports in followed areas"
+        : "No followed reports match";
+    emptyDescription.textContent = followedAreas.size === 0
+      ? "Choose the star beside an area to follow it and see its reports here."
+      : followedReportCount === 0
+        ? "New reports from your followed areas will appear here."
+        : "Try clearing the search or changing the issue type filter.";
+  } else {
+    emptyTitle.textContent = "No matching updates";
+    emptyDescription.textContent = "Try a different search or filter, or share the first report for this area.";
+  }
   renderAreas();
+}
+
+function reportShareUrl(reportId) {
+  const shareUrl = new URL(window.location.href);
+  shareUrl.searchParams.set("report", reportId);
+  shareUrl.hash = "reports";
+  return shareUrl.toString();
+}
+
+async function shareReport(reportId) {
+  const report = reports.find((item) => item.id === reportId);
+  if (!report) {
+    showToast("That report is no longer available.");
+    return;
+  }
+
+  const url = reportShareUrl(reportId);
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: report.title,
+        text: `${getTypeLabel(report.type)} in ${report.area}`,
+        url,
+      });
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("Could not share the DropSpot report.", error);
+    }
+  }
+
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("Clipboard access is unavailable.");
+    }
+    await navigator.clipboard.writeText(url);
+    showToast("Direct link copied. Share it with your neighbors.");
+  } catch (error) {
+    console.error("Could not copy the DropSpot report link.", error);
+    window.prompt("Copy this direct link to share the report:", url);
+  }
+}
+
+function highlightLinkedReport() {
+  const sharedId = new URLSearchParams(window.location.search).get("report");
+  if (!sharedId) return;
+
+  const reportCard = [...reportList.querySelectorAll(".report-card")]
+    .find((card) => card.dataset.reportId === sharedId);
+  if (!reportCard) return;
+
+  reportCard.classList.add("report-card-highlighted");
+  reportCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  window.setTimeout(() => reportCard.classList.remove("report-card-highlighted"), 3200);
 }
 
 function showToast(message) {
@@ -419,6 +554,7 @@ async function initializeReports() {
     loadLocalReports();
     setConnectionStatus("local", "Local preview — reports are saved only in this browser. Configure Supabase to share reports.");
     render();
+    highlightLinkedReport();
     return;
   }
 
@@ -432,6 +568,7 @@ async function initializeReports() {
   setConnectionStatus("loading", "Connecting to the DropSpot community board…");
   render();
   await refreshReports(false);
+  highlightLinkedReport();
   refreshTimer = window.setInterval(() => {
     if (!document.hidden) refreshReports(false);
   }, 30000);
@@ -461,7 +598,52 @@ document.querySelector("#search-input").addEventListener("input", render);
 document.querySelector("#type-filter").addEventListener("change", render);
 refreshButton.addEventListener("click", () => refreshReports(true));
 
+reportList.addEventListener("click", (event) => {
+  const saveButton = event.target.closest("[data-save-report]");
+  if (saveButton) {
+    const reportId = saveButton.dataset.saveReport;
+    const wasSaved = savedReportIds.has(reportId);
+    if (wasSaved) {
+      savedReportIds.delete(reportId);
+    } else {
+      savedReportIds.add(reportId);
+    }
+
+    if (!saveBrowserSet(SAVED_REPORTS_KEY, savedReportIds)) {
+      if (wasSaved) savedReportIds.add(reportId);
+      else savedReportIds.delete(reportId);
+    } else {
+      showToast(wasSaved ? "Report removed from your saved list." : "Report saved in this browser.");
+    }
+    render();
+    return;
+  }
+
+  const shareButton = event.target.closest("[data-share-report]");
+  if (shareButton) shareReport(shareButton.dataset.shareReport);
+});
+
 document.querySelector("#area-list").addEventListener("click", (event) => {
+  const followButton = event.target.closest("[data-follow-area]");
+  if (followButton) {
+    const area = followButton.dataset.followArea;
+    const wasFollowed = followedAreas.has(area);
+    if (wasFollowed) {
+      followedAreas.delete(area);
+    } else {
+      followedAreas.add(area);
+    }
+
+    if (!saveBrowserSet(FOLLOWED_AREAS_KEY, followedAreas)) {
+      if (wasFollowed) followedAreas.add(area);
+      else followedAreas.delete(area);
+    } else {
+      showToast(wasFollowed ? `You’re no longer following ${area}.` : `You’re now following ${area}.`);
+    }
+    render();
+    return;
+  }
+
   const areaButton = event.target.closest("[data-area-filter]");
   if (!areaButton) return;
 
@@ -550,4 +732,6 @@ reportDialog.addEventListener("click", (event) => {
 
 window.addEventListener("beforeunload", () => window.clearInterval(refreshTimer));
 
+savedReportIds = loadBrowserSet(SAVED_REPORTS_KEY);
+followedAreas = loadBrowserSet(FOLLOWED_AREAS_KEY);
 initializeReports();

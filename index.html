@@ -142,7 +142,10 @@
             <button class="status-tab active" type="button" data-status-filter="all" aria-pressed="true">All updates <span id="all-tab-count">0</span></button>
             <button class="status-tab" type="button" data-status-filter="open" aria-pressed="false">Needs attention</button>
             <button class="status-tab" type="button" data-status-filter="resolved" aria-pressed="false">Resolved</button>
+            <button class="status-tab" type="button" data-status-filter="saved" aria-pressed="false">Saved <span id="saved-tab-count">0</span></button>
+            <button class="status-tab" type="button" data-status-filter="following" aria-pressed="false">Following <span id="following-tab-count">0</span></button>
           </div>
+          <p class="personal-tools-note">Saved reports and followed areas are kept in this browser.</p>
 
           <div class="report-list" id="report-list" aria-live="polite"></div>
           <div class="empty-state" id="empty-state" hidden>
@@ -164,7 +167,7 @@
               <span class="mini-icon" aria-hidden="true">⌖</span>
             </div>
             <div class="area-list" id="area-list"></div>
-            <p class="small-note">Demo samples use fictional area names.</p>
+            <p class="small-note">Demo samples use fictional area names. Follow an area to filter its reports.</p>
           </section>
 
           <section class="sdg-card">

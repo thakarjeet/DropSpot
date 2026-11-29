@@ -7,7 +7,8 @@ The site is a static HTML/CSS/JavaScript app. Supabase provides the shared datab
 ## Features
 
 - Submit a report for a leak or water-service interruption.
-- Browse and search reports, filter by type/status, and explore areas.
+- Search and filter reports by type, status, saved items, and followed areas.
+- Save useful reports in this browser, follow neighborhoods, and share direct links to individual reports.
 - View a shared report board backed by Supabase; it refreshes automatically and can be refreshed manually.
 - Use a local-only preview with fictional sample reports before connecting Supabase.
 - See a clear notice when the shared database is not configured or available.
@@ -50,6 +51,7 @@ Opening `index.html` directly works as a local preview. To test shared reports, 
 ## Important limitations
 
 - Reports are public and unverified. The current prototype lets anyone read and submit reports; it does not include sign-in, moderation, or server-side rate limiting.
+- Saved reports and followed areas are browser-local preferences; they are not synced to other devices.
 - Anonymous users can only create new reports. They cannot change statuses or delete reports through the site. Status changes for the demo can be made from the Supabase dashboard.
 - Do not submit personal information, exact home addresses, or sensitive details. DropSpot is not an emergency service; contact the local water provider for urgent issues.
 - Before using this beyond a hackathon demo, add abuse controls such as rate limiting, moderation, and a way to flag/remove unsuitable reports.
