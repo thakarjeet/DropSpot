@@ -6,8 +6,14 @@ The site is a static HTML/CSS/JavaScript app. Supabase provides the shared datab
 
 ## Features
 
-- Submit a report for a leak or water-service interruption.
-- Search and filter reports by type, status, saved items, and followed areas.
+- Submit a report for a leak or water-service interruption, with live character counters.
+- A privacy check warns when a draft looks like a phone number, email, or street address before posting.
+- Search (press `/` to jump to search) and filter reports by type, status, saved items, followed areas, and reports marked “Affecting me”.
+- Sort by newest, oldest, or needs-attention first, and page through the feed with “Show more”.
+- Mark a report as “Me too” to show that it affects you, and track those reports in their own tab.
+- In local preview mode, change a report’s status (Needs attention, Being checked, Resolved) from its dropdown.
+- Export the currently visible reports as a CSV file. Cells are protected against spreadsheet formula injection.
+- Motion and polish: animated stats, orbiting hero illustration, staggered report entrance, and a highlight when a shared link opens. All motion respects reduced-motion settings.
 - Save useful reports in this browser, follow neighborhoods, and share direct links to individual reports.
 - View a shared report board backed by Supabase; it refreshes automatically and can be refreshed manually.
 - Use a local-only preview with fictional sample reports before connecting Supabase.
@@ -51,8 +57,9 @@ Opening `index.html` directly works as a local preview. To test shared reports, 
 ## Important limitations
 
 - Reports are public and unverified. The current prototype lets anyone read and submit reports; it does not include sign-in, moderation, or server-side rate limiting.
-- Saved reports and followed areas are browser-local preferences; they are not synced to other devices.
-- Anonymous users can only create new reports. They cannot change statuses or delete reports through the site. Status changes for the demo can be made from the Supabase dashboard.
+- Saved reports, followed areas, and “Affecting me” marks are browser-local preferences; they are not synced to other devices.
+- Status changes from the dropdown are saved only in the local preview. On the shared Supabase board, anonymous users can only create new reports; statuses must be changed from the Supabase dashboard.
+- The privacy check is a simple pattern match. It can miss personal details and may flag harmless text, so users must still review what they post.
 - Do not submit personal information, exact home addresses, or sensitive details. DropSpot is not an emergency service; contact the local water provider for urgent issues.
 - Before using this beyond a hackathon demo, add abuse controls such as rate limiting, moderation, and a way to flag/remove unsuitable reports.
 

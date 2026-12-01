@@ -370,6 +370,50 @@ h1 span { color: var(--teal); }
   .dialog-heading h2 { font-size: 20px; }
 }
 
+/* ---------- v2 additions: motion, controls, feedback ---------- */
+
+.report-enter { animation: reportIn .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes reportIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.report-card { transform-origin: top; }
+.report-card:hover { transform: translateY(-2px); }
+.report-card-highlighted { animation: pulseRing 1.2s ease 2; }
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 #53a89166; } 100% { box-shadow: 0 0 0 14px #53a89100; } }
+
+.hero-visual .visual-orbit { animation: spin 26s linear infinite; }
+.orbit-two { animation-direction: reverse !important; animation-duration: 34s !important; }
+@keyframes spin { from { transform: rotate(-18deg); } to { transform: rotate(342deg); } }
+.map-pin { animation: bob 3.2s ease-in-out infinite; }
+.pin-two { animation-delay: .6s; }
+.pin-three { animation-delay: 1.2s; }
+@keyframes bob { 50% { translate: 0 -5px; } }
+.visual-water span { animation: ripple 2.8s ease-in-out infinite; }
+.visual-water span:nth-child(2) { animation-delay: .9s; }
+.visual-water span:nth-child(3) { animation-delay: 1.8s; }
+@keyframes ripple { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.stat-value { transition: color .3s ease; }
+
+.is-spinning svg { animation: spin360 .8s linear infinite; }
+@keyframes spin360 { to { transform: rotate(360deg); } }
+
+.filter-select { width: 175px; }
+.feed-tools { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 10px; }
+.load-more-wrap { display: flex; justify-content: center; margin-top: 14px; }
+.load-more { min-height: 38px; }
+.status-control { display: inline-flex; margin-right: auto; }
+.status-control select { height: 29px; padding: 0 22px 0 8px; border: 1px solid #dfe9e4; border-radius: 6px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23849996' stroke-width='1.7' fill='none'/%3E%3C/svg%3E") no-repeat right 6px center / 12px; appearance: none; color: #617675; font-size: 9px; cursor: pointer; }
+.status-control select:focus-visible { outline: 3px solid #a4d8ca; outline-offset: 2px; }
+.report-action-active { animation: pop .35s ease; }
+@keyframes pop { 40% { transform: scale(1.12); } }
+.report-action:active, .button:active { transform: scale(.97); }
+.char-count { display: block; margin-top: 4px; text-align: right; color: #9ba8a4; font-size: 9px; }
+.char-count-near { color: #b7812f; }
+.pii-hint { margin-top: 12px; padding: 9px 11px; border: 1px solid #f0d1cc; border-radius: 6px; background: #fff3f1; color: #9c4a3f; font-size: 10px; line-height: 1.5; }
+.report-card:focus-within { border-color: #9fcdbd; }
+.toast { display: flex; align-items: center; gap: 8px; }
+.toast::before { content: "✓"; font-weight: 800; }
+.button-primary:disabled, .button-primary[disabled] { opacity: .6; cursor: wait; }
+.report-form input:invalid:not(:placeholder-shown) { border-color: #e2a79f; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

@@ -132,6 +132,15 @@
               </select>
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </label>
+            <label class="filter-select">
+              <span class="visually-hidden">Sort reports</span>
+              <select id="sort-select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="open-first">Needs attention first</option>
+              </select>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </label>
             <button class="refresh-button" id="refresh-button" type="button" aria-label="Refresh community reports">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.7 5.5L3.5 7M3.5 7V3.8M3.5 7h3.2M3.8 12A6.5 6.5 0 0 0 15.3 14.5l1.2-1.5m0 0v3.2m0-3.2h-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Refresh
@@ -144,15 +153,23 @@
             <button class="status-tab" type="button" data-status-filter="resolved" aria-pressed="false">Resolved</button>
             <button class="status-tab" type="button" data-status-filter="saved" aria-pressed="false">Saved <span id="saved-tab-count">0</span></button>
             <button class="status-tab" type="button" data-status-filter="following" aria-pressed="false">Following <span id="following-tab-count">0</span></button>
+            <button class="status-tab" type="button" data-status-filter="confirmed" aria-pressed="false">Affecting me <span id="confirmed-tab-count">0</span></button>
           </div>
           <p class="personal-tools-note">Saved reports and followed areas are kept in this browser.</p>
 
           <div class="report-list" id="report-list" aria-live="polite"></div>
+          <div class="load-more-wrap" id="load-more-wrap" hidden>
+            <button class="button button-quiet load-more" id="load-more" type="button">Show more</button>
+          </div>
           <div class="empty-state" id="empty-state" hidden>
             <div class="empty-icon" aria-hidden="true">⌕</div>
             <h3>No matching updates</h3>
             <p>Try a different search or filter, or share the first report for this area.</p>
             <button class="text-button" type="button" data-open-report>Report an issue <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="feed-tools">
+            <button class="text-button" id="clear-filters" type="button" hidden>Clear all filters</button>
+            <button class="text-button" id="export-button" type="button">Export as CSV</button>
           </div>
           <p class="feed-footnote">Reports are community-submitted and unverified. Demo samples are fictional; DropSpot is not an emergency service.</p>
         </div>
